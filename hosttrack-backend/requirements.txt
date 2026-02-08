@@ -1,0 +1,7 @@
+Flask==3.0.2
+Flask-SQLAlchemy==3.1.1
+Flask-Cors==4.0.0
+Flask-JWT-Extended==4.6.0
+python-dotenv==1.0.1
+yagmail==0.15.293
+keyring==24.3.0

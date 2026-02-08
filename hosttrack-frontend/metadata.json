@@ -1,0 +1,5 @@
+{
+  "name": "HostTrack AI - Subscription Manager",
+  "description": "A client subscription tracking system for hosting providers. Manages renewals for Hosting, Domains, and SSL with AI-powered billing emails.",
+  "requestFramePermissions": []
+}
