@@ -1,0 +1,43 @@
+# Docker ignore for combined build
+# Backend
+hosttrack-backend/__pycache__/
+hosttrack-backend/*.py[cod]
+hosttrack-backend/venv/
+hosttrack-backend/env/
+hosttrack-backend/.env
+hosttrack-backend/database.sqlite
+hosttrack-backend/backend-log/
+hosttrack-backend/frontend-log/
+
+# Frontend
+hosttrack-frontend/node_modules/
+hosttrack-frontend/dist/
+hosttrack-frontend/.env
+hosttrack-frontend/.env.local
+hosttrack-frontend/.env.*.local
+hosttrack-frontend/logs/
+hosttrack-frontend/.cache/
+hosttrack-frontend/.parcel-cache/
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker files
+docker-compose*.yml
+Dockerfile*
+.dockerignore

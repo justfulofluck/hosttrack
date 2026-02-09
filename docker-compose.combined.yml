@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  hosttrack-combined:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hosttrack-combined
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_APP=app.py
+      - DATABASE_URL=sqlite:///database.sqlite
+      - MAIL_USER=${MAIL_USER}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    volumes:
+      - hosttrack-db:/app/database.sqlite
+      - hosttrack-uploads:/app/static/uploads
+      - hosttrack-logs:/app/backend-log
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  hosttrack-db:
+    driver: local
+  hosttrack-uploads:
+    driver: local
+  hosttrack-logs:
+    driver: local
