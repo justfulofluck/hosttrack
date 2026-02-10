@@ -34,9 +34,14 @@ def create_app():
     def serve_react_app(path):
         if path.startswith("api/"):
             return None  # Let API routes handle this
-        if path.startswith("static/") and path != "static/":
-            # Serve static assets from React build
-            return send_from_directory("static", path[7:])
+
+        # Define the static folder path
+        static_folder = os.path.join(app.root_path, "static")
+
+        # Check if the path refers to an existing file
+        if path and os.path.exists(os.path.join(static_folder, path)):
+            return send_from_directory(static_folder, path)
+
         # For React Router, serve index.html for all other routes
         return send_from_directory("static", "index.html")
 
