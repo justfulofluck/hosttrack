@@ -1,43 +1,61 @@
-# Docker ignore for combined build
-# Backend
-hosttrack-backend/__pycache__/
-hosttrack-backend/*.py[cod]
-hosttrack-backend/venv/
-hosttrack-backend/env/
-hosttrack-backend/.env
-hosttrack-backend/database.sqlite
-hosttrack-backend/backend-log/
-hosttrack-backend/frontend-log/
-
-# Frontend
-hosttrack-frontend/node_modules/
-hosttrack-frontend/dist/
-hosttrack-frontend/.env
-hosttrack-frontend/.env.local
-hosttrack-frontend/.env.*.local
-hosttrack-frontend/logs/
-hosttrack-frontend/.cache/
-hosttrack-frontend/.parcel-cache/
-
 # Git
-.git/
+.git
 .gitignore
 
-# Documentation
-README.md
-*.md
-
 # IDE
-.vscode/
-.idea/
+.idea
+.vscode
 *.swp
 *.swo
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.venv
+venv/
+ENV/
+env/
+*.egg-info
+.eggs
+
+# Node
+node_modules/
+npm-debug.log
+npm-debug.log*
+yarn-debug.log
+yarn-error.log
+
+# Build outputs (rebuilt in Docker)
+hosttrack-frontend/dist/
+hosttrack-frontend/build/
+
+# Logs
+*.log
+logs/
+
+# Database
+*.sqlite
+*.sqlite3
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Docker files
+# Docker
+Dockerfile
 docker-compose*.yml
-Dockerfile*
 .dockerignore
+
+# Documentation
+README.md
+*.md
+
+# Test files
+*.test.py
+*.spec.py
+test/
+tests/

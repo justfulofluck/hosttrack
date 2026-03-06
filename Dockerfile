@@ -1,43 +1,50 @@
-# Stage 1: Build Frontend
-FROM node:18-alpine AS frontend-build
-WORKDIR /frontend
+# Build frontend
+FROM node:22-alpine AS frontend-builder
+WORKDIR /app/frontend
 
-# Copy frontend package files
 COPY hosttrack-frontend/package*.json ./
 RUN npm ci
 
-# Copy frontend source
-COPY hosttrack-frontend/ .
+COPY hosttrack-frontend/ ./
 RUN npm run build
 
-# Stage 2: Setup Backend and Serve
-FROM python:3.12-slim
-WORKDIR /app
+# Build backend
+FROM python:3.12-slim AS backend-builder
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     && rm -rf /var/lib/apt/lists/*
 
-# Install backend dependencies
+WORKDIR /app/backend
+
 COPY hosttrack-backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy backend code
 COPY hosttrack-backend/ .
 
-# Copy built frontend assets to backend's static folder
-# We use a wildcard to copy the contents of dist into static/
-COPY --from=frontend-build /frontend/dist ./static/
+# Final runtime image
+FROM python:3.12-slim
 
-# Create necessary directories
-RUN mkdir -p static/uploads/logos backend-log frontend-log instance
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -u 1001 -s /bin/bash appuser
 
-# Expose port 5000 (Flask serves both Frontend and API)
+WORKDIR /app/backend
+
+COPY --from=backend-builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=backend-builder /usr/local/bin /usr/local/bin
+COPY --from=backend-builder /app/backend .
+
+COPY --from=frontend-builder /app/frontend/dist ./static
+
+RUN chown -R appuser:appuser /app
+
+USER appuser
+
 EXPOSE 5000
 
-ENV FLASK_APP=app.py
-ENV FLASK_ENV=production
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:5000/api/health || exit 1
 
-# Run Flask
 CMD ["python", "app.py"]

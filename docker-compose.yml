@@ -1,14 +1,28 @@
+version: '3.8'
+
 services:
-  hosttrack:
-    build: .
-    image: bgtuser/hosttrack-app:latest
-    container_name: hosttrack-app
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
-      - "5000:5000"
+      - "5001:5000"
     environment:
       - FLASK_ENV=production
+      - FLASK_DEBUG=0
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - EMAIL_ADDRESS=${EMAIL_ADDRESS}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD}
     volumes:
-      - ./hosttrack_data/database.sqlite:/app/database.sqlite
-      - ./hosttrack_data/uploads:/app/static/uploads
+      - hosttrack_data:/app/backend
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  hosttrack_data:
